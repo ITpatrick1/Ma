@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  external_labels:
+    devops_id: 25RP18267-Patrick
+
+scrape_configs:
+  - job_name: "api-service-25RP18267-Patrick"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['retail-api-service.25rp18267-patrick.svc.cluster.local:4000']
+
+  - job_name: "mysql-exporter-25RP18267-Patrick"
+    static_configs:
+      - targets: ['mysql-25rp18267-patrick:9104']
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager.25rp18267-patrick.svc.cluster.local:9093']
+
+rule_files:
+  - "alert-rules.yml"

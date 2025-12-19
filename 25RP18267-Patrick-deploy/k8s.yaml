@@ -1,0 +1,83 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: 25rp18267-patrick
+  labels:
+    owner: 25RP18267-Patrick
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retail-api
+  namespace: 25rp18267-patrick
+  labels:
+    app: retail-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: retail-api
+  template:
+    metadata:
+      labels:
+        app: retail-api
+    spec:
+      containers:
+        - name: retail-api
+          image: 25rp18267-patrick/retail-pos:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef:
+                name: retail-app-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: retail-api-service
+  namespace: 25rp18267-patrick
+spec:
+  selector:
+    app: retail-api
+  ports:
+    - port: 80
+      targetPort: 4000
+  type: ClusterIP
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: overdue-credit-monitor
+  namespace: 25rp18267-patrick
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: monitor
+              image: 25rp18267-patrick/retail-pos:latest
+              command: ["/bin/sh", "-c", "node dist/cron/checkOverdueCredits.js"]
+          restartPolicy: OnFailure
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: retail-app-config
+  namespace: 25rp18267-patrick
+data:
+  DATABASE_HOST: mysql.25rp18267-patrick.svc.cluster.local
+  DATABASE_USER: retail_admin
+  DATABASE_NAME: retail_db
+  DEVOPS_IDENTIFIER: 25RP18267-Patrick

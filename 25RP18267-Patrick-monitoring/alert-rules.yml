@@ -1,0 +1,12 @@
+groups:
+  - name: retail-alerts-25RP18267-Patrick
+    rules:
+      - alert: OverdueCreditThreshold
+        expr: retail_overdue_credits_total > 5
+        for: 5m
+        labels:
+          severity: warning
+          devops_id: 25RP18267-Patrick
+        annotations:
+          summary: "Overdue credit spike detected for NJ Merch"
+          description: "The number of overdue credits exceeded 5 for the past 5 minutes."

@@ -1,0 +1,43 @@
+---
+- name: Configure NJ Merch hosts for 25RP18267-Patrick
+  hosts: all
+  become: true
+  vars:
+    devops_id: 25RP18267-Patrick
+  tasks:
+    - name: Ensure apt cache is updated
+      apt:
+        update_cache: true
+
+    - name: Install base packages
+      apt:
+        name:
+          - git
+          - docker.io
+          - python3-pip
+        state: present
+
+    - name: Add deploy user with key
+      user:
+        name: deploy
+        groups: docker
+        append: true
+        shell: /bin/bash
+        create_home: true
+
+    - name: Deploy MySQL schema
+      command: mysql -u root -e "CREATE DATABASE IF NOT EXISTS retail_db;"
+      when: inventory_hostname == 'db-node-25rp18267-patrick'
+
+    - name: Restart Docker service
+      service:
+        name: docker
+        state: restarted
+
+    - name: Record automation log
+      copy:
+        content: "{{ ansible_date_time.iso8601 }} - Automation run for {{ devops_id }} on {{ inventory_hostname }}\n"
+        dest: /var/log/25RP18267-Patrick-automation.log
+        owner: root
+        group: root
+        mode: '0640'

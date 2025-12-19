@@ -1,0 +1,31 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "Dashboard tracking sales, credits, and reliability metrics for NJ MERCH (25RP18267-Patrick).",
+  "title": "NJ Merch KPI - 25RP18267-Patrick",
+  "panels": [
+    {
+      "type": "graph",
+      "title": "Overdue Credits",
+      "targets": [
+        {
+          "expr": "retail_overdue_credits_total",
+          "legendFormat": "Overdue credits"
+        }
+      ]
+    },    
+    {
+      "type": "stat",
+      "title": "Pending Approvals",
+      "targets": [
+        {
+          "expr": "retail_pending_credit_approvals_total",
+          "legendFormat": "Pending approvals"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 33,
+  "version": 1
+}

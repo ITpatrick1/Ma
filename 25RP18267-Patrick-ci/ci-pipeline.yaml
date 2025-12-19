@@ -1,0 +1,43 @@
+name: NJ Merch CI (25RP18267-Patrick)
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      DEVOPS_ID: 25RP18267-Patrick
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run lint and tests
+        run: |
+          npm run lint
+          npm test
+
+      - name: Build Docker image
+        run: |
+          docker build -t 25rp18267-patrick/retail-pos:${{ github.sha }} -f 25RP18267-Patrick-containers/Dockerfile .
+
+      - name: Save image digest
+        run: docker image inspect 25rp18267-patrick/retail-pos:${{ github.sha }} --format='{{json .RepoDigests}}'
+
+      - name: Upload CI log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 25RP18267-Patrick-ci-log
+          path: .github/workflows/ci-pipeline.yaml
